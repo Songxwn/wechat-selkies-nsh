@@ -17,6 +17,14 @@ import {
   toPlainHttp,
 } from "./src/services/tls";
 import { withBasicAuth, withoutCredentials } from "./src/services/http";
+import {
+  addAlert,
+  alertCount,
+  alertsBlinking,
+  calmAlerts,
+  clearAlerts,
+  removeAlert,
+} from "./src/store/alerts";
 
 /** The window the console runs in: a wide desktop, so the wall shows 3 columns. */
 const desktop = { platform: "windows", width: 1280, height: 800 } as const;
@@ -98,6 +106,34 @@ test("界面上的地址不显示密码", () => {
   expect(withoutCredentials("https://u:p@h:3001/app")).toBe("https://h:3001/app");
   expect(withoutCredentials("https://h:3001/app")).toBe("https://h:3001/app");
   expect(withoutCredentials("https://h:3001?next=/a")).toBe("https://h:3001?next=/a");
+});
+
+test("提醒按连接去重，看过之后停止闪烁但保留", () => {
+  clearAlerts();
+  expect(alertCount()).toBe(0);
+
+  expect(addAlert({ key: "connection:a", title: "连接失败：A", body: "无法连接" })).toBe(true);
+  // 同一连接的重试不叠加成两条
+  expect(addAlert({ key: "connection:a", title: "连接失败：A", body: "仍然失败" })).toBe(false);
+  expect(alertCount()).toBe(1);
+  expect(alertsBlinking()).toBe(true);
+
+  // 回到控制台：不再闪烁，但提醒还在（面板里能看到是什么失败了）
+  calmAlerts();
+  expect(alertsBlinking()).toBe(false);
+  expect(alertCount()).toBe(1);
+
+  // 新的提醒会让图标重新闪
+  expect(addAlert({ key: "connection:b", title: "连接失败：B", body: "证书不受信任" })).toBe(true);
+  expect(alertsBlinking()).toBe(true);
+  expect(alertCount()).toBe(2);
+
+  // 连接恢复只清掉它自己那条
+  expect(removeAlert("connection:a")).toBe(true);
+  expect(alertCount()).toBe(1);
+
+  clearAlerts();
+  expect(alertCount()).toBe(0);
 });
 
 test("证书绕过状态由原生模块决定", () => {

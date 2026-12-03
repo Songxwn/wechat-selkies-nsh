@@ -23,13 +23,14 @@
 - **HTTP Basic 认证**：可选用户名 / 密码，写进页面的 URL userinfo，页面本身和它的脚本 / 样式等子资源都带上凭据（只给主文档加请求头会导致子资源 401、白屏）。
 - **地址规范化**：未填写协议时自动补全 `https://`。
 - **深色 / 浅色主题**：默认深色「控制台」外观（霓虹青绿 + 网格光晕），可一键切换。
-- **版本 5.1.2**：修复「带 HTTP Basic 认证的连接预览白屏」；`ext/tls-native`（Rust）在 Windows 上自动接受不受信任证书，保留 HTTPS。
+- **任务栏托盘 + 通知**：通知区域常驻图标（左键回到控制台，右键菜单：显示控制台 / 全部刷新 / 测试通知 / 清除提醒 / 退出）；连接加载失败时发系统通知，托盘图标闪烁、任务栏按钮显示角标，回到控制台停止闪烁并保留提醒；关闭窗口不退出，应用留在托盘。
+- **版本 5.2.0**：托盘图标（含闪烁）、系统通知与角标、关窗到托盘；**5.1.2** 修复「带 HTTP Basic 认证的连接预览白屏」（凭据放进 URL userinfo，子资源不再 401）。
 
 ## 界面
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ ◼ WECHAT SELKIES                    控制台        v5.1.2  │
+│ ◼ WECHAT SELKIES                    控制台        v5.2.0  │
 ├──────────────────────────────────────────────────────────┤
 │ [预览墙|列表] 搜索连接…  预览 开 全部刷新 2 连接 浅色 添加连接│
 │ ┌───────────────────────┐  ┌───────────────────────┐     │
@@ -48,7 +49,10 @@
 ├── App.tsx                 应用入口：mount + Window + NavStack
 ├── App.test.tsx            nsh test 测试（含预览墙与证书识别用例）
 ├── icon.png                应用图标（1024×1024），由 tools/make_icon.py 生成
-├── nsh.json                应用配置：id、版本、图标、主题、外观、能力、Rust 依赖
+├── assets/
+│   ├── tray.svg            托盘图标（描边），Windows / macOS 按模板单色绘制
+│   └── tray-alert.svg      有未读提醒时的托盘图标（实心），与描边版交替即为闪烁
+├── nsh.json                应用配置：id、版本、图标、主题、外观、能力（含 notifications）、Rust 依赖
 ├── theme.json              设计令牌（shadcn 风格 cssVars，深色科技配色）
 ├── tsconfig.json           继承 .nsh/tsconfig.json
 ├── ext/
@@ -66,8 +70,13 @@
     │   ├── storage.ts            基于 nsh `Storage` 的持久化
     │   ├── platform.ts           平台能力检测、openUrl、URL 规范化
     │   ├── tls.ts                证书错误识别与 HTTPS→HTTP 重试
-    │   └── http.ts               Basic 认证写进 URL userinfo，展示时去掉密码
-    ├── store/connections.ts      连接状态（signal）：加载 / 增删改 / 设默认
+    │   ├── http.ts               Basic 认证写进 URL userinfo，展示时去掉密码
+    │   ├── notifications.ts      系统通知、任务栏角标、提醒的清除
+    │   └── tray.ts               托盘图标：菜单、提示、未读提醒时闪烁、关窗到托盘
+    ├── store/
+    │   ├── connections.ts        连接状态（signal）：加载 / 增删改 / 设默认
+    │   ├── alerts.ts             未读提醒（signal）：数量、闪烁与否、清除
+    │   └── refresh.ts            「全部刷新」计数器（控制台与托盘共用）
     ├── nav.ts                    导航栈状态
     ├── ui/kit.tsx                基于 nsh/base 的主题化控件
     └── pages/

@@ -1,14 +1,15 @@
 {
   "name": "WeChat Selkies",
   "id": "com.songxwn.wechatselkies",
-  "version": "5.1.2",
-  "build": 507,
+  "version": "5.2.0",
+  "build": 509,
   "icon": "icon.png",
   "theme": "theme.json",
   "appearance": "dark",
   "rust": ["ext/tls-native"],
   "capabilities": {
     "application": true,
+    "notifications": true,
     "webview": { "hosts": ["*"] },
     "openUrl": true,
     "windows": true

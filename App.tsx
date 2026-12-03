@@ -9,6 +9,7 @@ import { Home } from "./src/pages/Home";
 import { WebViewPage } from "./src/pages/WebViewPage";
 import { initConnections } from "./src/store/connections";
 import { setCertificateBypass } from "./src/services/tls";
+import { installTray } from "./src/services/tray";
 
 // Ask the native module to let the platform web view accept an untrusted
 // certificate (Windows: WebView2's --ignore-certificate-errors). It has to
@@ -20,6 +21,10 @@ setCertificateBypass(Tls.accept());
 initConnections().catch((error) => console.error("failed to load connections", error));
 
 function App() {
+  // The tray icon belongs to the app, so it is installed by its root component:
+  // it is there while the window is open and stays while the window is hidden.
+  installTray();
+
   return (
     <NavStack state={nav} class="flex-1 bg-background">
       {(route) => {
@@ -31,7 +36,12 @@ function App() {
 }
 
 mount(() => (
-  <Window id="main" title="WeChat Selkies 控制台">
+  <Window
+    id="main"
+    title="WeChat Selkies 控制台"
+    closeOnPress={false}
+    onClosePress={() => Window.get("main")?.hide()}
+  >
     <App />
   </Window>
 ));

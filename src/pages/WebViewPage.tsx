@@ -6,6 +6,7 @@ import { NavPage } from "nsh/base";
 import { TlsHelp } from "../components/TlsHelp";
 import { type Connection } from "../models/connection";
 import { withBasicAuth, withoutCredentials } from "../services/http";
+import { clearConnectionFailure, notifyConnectionFailure } from "../services/notifications";
 import { openExternal } from "../services/platform";
 import { httpCandidates, isCertificateError } from "../services/tls";
 import { nav } from "../nav";
@@ -94,8 +95,12 @@ export function WebViewPage(props: { connection: Connection }) {
           onLoad={() => {
             loading.set(false);
             errorMessage.set(null);
+            clearConnectionFailure(connection.id);
           }}
-          onError={({ message }) => handleError(message)}
+          onError={({ message }) => {
+            handleError(message);
+            notifyConnectionFailure(connection, message);
+          }}
           ios={{ allowsBackForwardNavigationGestures: true }}
           desktop={{ allowsBackForwardNavigationGestures: true }}
         />

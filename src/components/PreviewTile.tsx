@@ -6,6 +6,7 @@ import { effect, signal, Text, View, WebView, type WebViewRef } from "nsh";
 import { Button } from "nsh/base";
 import { type Connection } from "../models/connection";
 import { withBasicAuth, withoutCredentials } from "../services/http";
+import { clearConnectionFailure, notifyConnectionFailure } from "../services/notifications";
 import { openExternal, supportsInAppWebView } from "../services/platform";
 import { httpCandidates, isCertificateError } from "../services/tls";
 import { DangerButton, GhostButton, StatusDot } from "../ui/kit";
@@ -140,8 +141,12 @@ export function PreviewTile(props: {
                 loading.set(false);
                 live.set(true);
                 errorMessage.set(null);
+                clearConnectionFailure(props.connection().id);
               }}
-              onError={({ message }) => handleError(message)}
+              onError={({ message }) => {
+                handleError(message);
+                notifyConnectionFailure(props.connection(), message);
+              }}
               desktop={{ allowsBackForwardNavigationGestures: true }}
               ios={{ allowsBackForwardNavigationGestures: true }}
             />

@@ -21,6 +21,7 @@ import {
   addAlert,
   alertCount,
   alertsBlinking,
+  blinkAlerts,
   calmAlerts,
   clearAlerts,
   removeAlert,
@@ -134,6 +135,21 @@ test("提醒按连接去重，看过之后停止闪烁但保留", () => {
 
   clearAlerts();
   expect(alertCount()).toBe(0);
+});
+
+test("再次提醒会让托盘图标重新闪烁", () => {
+  clearAlerts();
+  addAlert({ key: "connection:a", title: "连接失败：A", body: "无法连接" });
+  // 看过之后不再闪，提醒还在
+  calmAlerts();
+  expect(alertsBlinking()).toBe(false);
+  // 「测试通知」等操作要求重新闪烁（托盘菜单回焦不再打断它）
+  blinkAlerts();
+  expect(alertsBlinking()).toBe(true);
+  // 没有提醒时不会凭空开始闪
+  clearAlerts();
+  blinkAlerts();
+  expect(alertsBlinking()).toBe(false);
 });
 
 test("证书绕过状态由原生模块决定", () => {

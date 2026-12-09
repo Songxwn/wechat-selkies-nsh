@@ -5,12 +5,15 @@
 // Each alert also raises the tray icon's count, which is what makes it blink.
 
 import { Notifications } from "nsh";
+import { Window } from "nsh/desktop";
 import {
   addAlert,
   alertCount,
   alertKeys,
+  blinkAlerts,
   clearAlerts,
   removeAlert,
+  setNotificationsBlocked,
 } from "../store/alerts";
 import { isCertificateError } from "./tls";
 
@@ -58,14 +61,44 @@ function allowed(): Promise<boolean> {
   return asked;
 }
 
+/**
+ * Shows a system notification. `id` replaces a notification shown under it, so
+ * a test repeats visibly instead of being dropped as a duplicate.
+ */
+function show(id: string, title: string, body: string, silent: boolean): void {
+  void allowed()
+    .then((granted) => {
+      if (!granted) {
+        setNotificationsBlocked(true);
+        return;
+      }
+      return Notifications.show({ id, title, body, silent }).then(
+        (shown) => {
+          setNotificationsBlocked(!shown);
+        },
+        () => setNotificationsBlocked(true),
+      );
+    })
+    .catch((error) => {
+      console.warn("notification unavailable", error);
+      setNotificationsBlocked(true);
+    });
+}
+
+/** Flashes the taskbar button when the window is not in front. */
+function askForAttention(): void {
+  const win = Window.get("main");
+  if (win && win.state()?.focused === false) win.requestAttention({ critical: false });
+}
+
 /** Shows a system notification and remembers it as an unread alert. */
 function raise(key: string, title: string, body: string, silent: boolean): void {
-  if (!addAlert({ key, title, body })) return; // this one is already unread
-  setBadge(alertCount());
-  void allowed().then((granted) => {
-    if (!granted) return;
-    return Notifications.show({ id: key, title, body, silent });
-  }).catch((error) => console.warn("notification unavailable", error));
+  if (addAlert({ key, title, body })) setBadge(alertCount());
+  // A repeat of an unread alert keeps the tray blinking but is not shown again;
+  // the test below is the one that repeats on purpose.
+  else return;
+  askForAttention();
+  show(key, title, body, silent);
 }
 
 /** Reports a connection whose page failed to load. */
@@ -93,12 +126,16 @@ export function dismissAlerts(): void {
   setBadge(0);
 }
 
-/** A notification the user asks for, to see the tray icon blink. */
+/**
+ * A notification the user asks for, to see the notification and the blinking
+ * tray icon. It replaces its earlier notification and blinks afresh, so every
+ * press is visible — the tray menu's item and the console's button call it.
+ */
 export function testNotification(): void {
-  raise(
-    "test",
-    "WeChat Selkies",
-    "通知正常：有新情况时这里会提示，托盘图标会闪烁。",
-    false,
-  );
+  const title = "WeChat Selkies";
+  const body = "通知正常：有新情况时这里会提示，托盘图标会闪烁。";
+  if (addAlert({ key: "test", title, body })) setBadge(alertCount());
+  blinkAlerts();
+  askForAttention();
+  show("test", title, body, false);
 }

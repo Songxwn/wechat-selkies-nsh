@@ -16,8 +16,8 @@ import { AlertDialog, Button, Dialog, Input, NavPage } from "nsh/base";
 import { PreviewTile } from "../components/PreviewTile";
 import type { Connection } from "../models/connection";
 import { withoutCredentials } from "../services/http";
-import { dismissAlerts } from "../services/notifications";
-import { alertCount, pendingAlerts, type Alert } from "../store/alerts";
+import { dismissAlerts, testNotification } from "../services/notifications";
+import { alertCount, notificationsBlocked, pendingAlerts, type Alert } from "../store/alerts";
 import { refreshAll, refreshToken } from "../store/refresh";
 import { nav } from "../nav";
 import appIcon from "../../icon.png";
@@ -208,6 +208,7 @@ export function Home() {
                 onPress={() => previewEnabled.set(!previewEnabled())}
               />
               <GhostButton label="全部刷新" onPress={refreshAll} />
+              <GhostButton label="测试通知" onPress={testNotification} />
             </View>
           </If>
           <Chip label={`${allConnections().length} 连接`} textClass="text-muted-foreground font-mono" />
@@ -239,6 +240,14 @@ export function Home() {
                     </View>
                   )}
                 </Each>
+              </View>
+            </If>
+
+            <If when={notificationsBlocked()}>
+              <View class="rounded-(--radius) border border-destructive bg-destructive/10 px-3 py-2">
+                <Text class="text-xs text-destructive">
+                  系统没有接受通知：请在「Windows 设置 › 系统 › 通知」里允许 WeChat Selkies，并确认未开启勿扰。托盘图标仍会闪烁，提醒也会留在这里。
+                </Text>
               </View>
             </If>
 
@@ -327,7 +336,7 @@ export function Home() {
                   <Bullet>文件拖入 / 上传：将文件拖入或选择上传，可发送到 Docker 内微信聊天。</Bullet>
                   <Bullet>
                     关闭窗口不会退出应用：它留在任务栏通知区域（系统托盘）。左键点托盘图标回到控制台，右键菜单可「全部刷新」「测试通知」或退出。
-                    连接加载失败时会弹系统通知，托盘图标闪烁、任务栏按钮显示角标，直到你回到控制台并清除提醒。
+                    连接加载失败时会弹系统通知，托盘图标闪烁、任务栏按钮显示角标；点托盘图标回到控制台后停止闪烁，提醒列在首页顶部，点「清除提醒」或托盘菜单的「清除」即可清空。
                   </Bullet>
                 </View>
               </If>

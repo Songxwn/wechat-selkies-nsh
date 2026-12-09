@@ -1,8 +1,8 @@
 {
   "name": "WeChat Selkies",
   "id": "com.songxwn.wechatselkies",
-  "version": "5.2.0",
-  "build": 509,
+  "version": "5.2.1",
+  "build": 510,
   "icon": "icon.png",
   "theme": "theme.json",
   "appearance": "dark",

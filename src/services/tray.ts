@@ -35,9 +35,9 @@ export function installTray(): void {
   if (win) {
     win.set({ closeOnPress: false });
     win.on("closePress", () => win.hide());
-    win.on("focusChange", ({ focused }) => {
-      if (focused) calmAlerts();
-    });
+    // No `focusChange` listener: a tray menu hands the focus back to the
+    // window, which used to calm the blinking the moment it started. The
+    // blinking stops when the console is opened from the tray instead.
   }
 
   const offPress = Notifications.on("press", () => showConsole());

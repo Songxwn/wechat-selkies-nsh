@@ -6,6 +6,13 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  # Pinned, like ext/tls-native's nsh-core requirement: nsh refuses an nshm
+  # built for another minor release, so following "latest" broke the build
+  # every time nsh released (0.7 -> 0.8 -> 0.9 -> 0.10 in three weeks). Raise
+  # both together when upgrading.
+  NSH_VERSION: v0.10.0
+
 jobs:
   check:
     name: nsh check & test (${{ matrix.os }})

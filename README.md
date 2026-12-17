@@ -157,6 +157,14 @@ nsh package    # 打包为安装包
 `.github/workflows/ci.yml` 在 GitHub Actions 上于 Linux 与 Windows 上安装 `nsh`，
 并运行 `nsh check` 与 `nsh test`。无需本地工具链即可验证。
 
+CI 与发布工作流固定使用 **nsh v0.10.0**（`NSH_VERSION`）：nsh 不接受为其他次版本编译的
+nshm，所以 `ext/tls-native/Cargo.toml` 的 `nsh-core = "0.10"` 与工作流里的 `NSH_VERSION`
+必须一起改；跟随 `latest` 会在每次 nsh 发版时直接构建失败。本地安装同样可以固定版本：
+
+```bash
+NSH_VERSION=v0.10.0 curl -fsSL https://nsh.dev/install.sh | sh
+```
+
 ## 自动发布
 
 `.github/workflows/release.yml` 在推送版本标签时自动打包并创建 GitHub Release：

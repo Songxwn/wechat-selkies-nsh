@@ -20,6 +20,8 @@ permissions:
 env:
   # The release tag: the pushed tag, or the "tag" input on a manual run.
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+  # Pinned with ext/tls-native's nsh-core requirement, as in ci.yml.
+  NSH_VERSION: v0.10.0
 
 jobs:
   package:

@@ -1,8 +1,8 @@
 {
   "name": "WeChat Selkies",
   "id": "com.songxwn.wechatselkies",
-  "version": "5.2.1",
-  "build": 510,
+  "version": "5.3.0",
+  "build": 511,
   "icon": "icon.png",
   "theme": "theme.json",
   "appearance": "dark",
@@ -10,7 +10,7 @@
   "capabilities": {
     "application": true,
     "notifications": true,
-    "webview": { "hosts": ["*"] },
+    "webview": { "hosts": ["*"], "media": ["microphone", "camera"] },
     "openUrl": true,
     "windows": true
   },

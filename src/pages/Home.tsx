@@ -335,6 +335,9 @@ export function Home() {
                   <Bullet>剪贴板共享：本机复制的文字、图片可与 Docker 内微信共享，在网页版微信中可直接粘贴发送。</Bullet>
                   <Bullet>文件拖入 / 上传：将文件拖入或选择上传，可发送到 Docker 内微信聊天。</Bullet>
                   <Bullet>
+                    摄像头 / 麦克风：应用已允许 WebView 里的页面使用本机摄像头与麦克风（nsh `webview.media`）。远端容器需启用 Selkies 的麦克风 / 摄像头上行（`SELKIES_MICROPHONE_ENABLED=true`、`SELKIES_WEBCAM_ENABLED=true`，想按需才询问可设 `SELKIES_MICROPHONE_ON_START=demand`、`SELKIES_WEBCAM_ON_START=demand`），然后在 Selkies 侧边栏打开麦克风 / 摄像头开关；Windows 还需在「设置 › 隐私和安全性 › 相机 / 麦克风」里允许桌面应用访问。用 HTTP 回退时（非安全上下文）页面拿不到摄像头 / 麦克风，请保持 HTTPS 或 localhost。
+                  </Bullet>
+                  <Bullet>
                     关闭窗口不会退出应用：它留在任务栏通知区域（系统托盘）。左键点托盘图标回到控制台，右键菜单可「全部刷新」「测试通知」或退出。
                     连接加载失败时会弹系统通知，托盘图标闪烁、任务栏按钮显示角标；点托盘图标回到控制台后停止闪烁，提醒列在首页顶部，点「清除提醒」或托盘菜单的「清除」即可清空。
                   </Bullet>
